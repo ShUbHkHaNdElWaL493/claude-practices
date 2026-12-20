@@ -16,7 +16,15 @@ cd ~/Documents/claude_practices
 ./install.sh --dry-run    # preview the changes
 ./install.sh
 ```
-Only bash and python3 are required. The installer lists the other tools the global config uses.
+Only bash and python3 are required. The installer also sets up the **linters** the stacks use:
+- **ruff** and **hadolint** go into `~/.local/bin` (no sudo; ruff through `uv tool` when uv is installed,
+  otherwise checksum-verified GitHub releases).
+- **clang-format**, **clang-tidy** and, when ROS is installed, **check_urdf** and **xacro** come from apt/brew.
+  The installer asks before running `sudo apt-get install` (only when you run it yourself in a terminal);
+  otherwise it prints the command.
+- eslint, prettier and typescript are per-project dev dependencies (`npm install`).
+
+Skip all of it with `--no-tools`.
 This repo is the source of truth: `install.sh` overwrites the files it manages in `~/.claude` (backing
 up the old ones to `~/.claude/backups/`), removes files that were deleted from the repo, and links
 `~/.claude/practices` to this repo. Your other files in `~/.claude` are never touched.
@@ -72,7 +80,7 @@ framework requires (`main`, `setUp`, `generate_launch_description`, pytest's `te
 | agent `test-writer` (Sonnet) | writes meaningful tests in the project's framework and naming style |
 | agent `reviewer` (Sonnet) | reviews the diff (bugs, tests, naming) before you commit |
 | `/setup`, `/check`, `/add-workflow`, `/commit` | the workflow above |
-| permissions | read-only commands run freely; git writes, installs, `rm` and `docker run` ask; secrets and `sudo` are denied |
+| permissions | read-only commands run freely; git writes, package installs (pip/uv add, apt) and docker rm/prune/compose ask; secrets, `sudo` and `rm -rf /` or `~` are denied. In auto mode, `rm`, `npm install` and `docker run` are left to the auto-mode check |
 | status line, notification hook | model · context % · cost · branch; a desktop notification when Claude is waiting |
 
 ## Daily habits that save the most tokens

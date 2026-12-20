@@ -16,7 +16,7 @@
       "cmd": "ruff",
       "needed_for": "format-on-edit hook (optional; the project's .venv ruff is used if present)",
       "required": false,
-      "install": "uv tool install ruff"
+      "install": "run ./install.sh in claude_practices (or: uv tool install ruff)"
     }
   ],
   "checks": [

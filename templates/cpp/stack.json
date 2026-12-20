@@ -1,23 +1,94 @@
 {
   "tools": [
-    {"cmd": "cmake", "needed_for": "configure/build (/check)", "required": true, "install": "sudo apt install cmake"},
-    {"cmd": "g++", "needed_for": "compiler", "required": true, "install": "sudo apt install build-essential"},
-    {"cmd": "clang-format", "needed_for": "format hook + format check", "required": true, "install": "sudo apt install clang-format"},
-    {"cmd": "run-clang-tidy", "needed_for": "naming + bug checks", "required": true, "install": "sudo apt install clang-tidy"}
+    {
+      "cmd": "cmake",
+      "needed_for": "configure/build (/check)",
+      "required": true,
+      "install": "sudo apt install cmake"
+    },
+    {
+      "cmd": "g++",
+      "needed_for": "compiler",
+      "required": true,
+      "install": "sudo apt install build-essential"
+    },
+    {
+      "cmd": "clang-format",
+      "needed_for": "format hook + format check",
+      "required": true,
+      "install": "run ./install.sh in claude_practices (or: sudo apt install clang-format)"
+    },
+    {
+      "cmd": "run-clang-tidy",
+      "needed_for": "naming + bug checks",
+      "required": true,
+      "install": "run ./install.sh in claude_practices (or: sudo apt install clang-tidy)"
+    }
   ],
   "checks": [
-    {"name": "clang-format", "cmd": "find . \\( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \\) -not -path './build/*' -not -path './install/*' -not -path './log/*' -not -path './node_modules/*' -not -path './.venv/*' -print0 | xargs -0 -r clang-format --dry-run --Werror", "needs": ["clang-format"]},
-    {"name": "configure", "cmd": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON", "needs": ["cmake"]},
-    {"name": "build", "cmd": "cmake --build build -j", "needs": ["cmake"]},
-    {"name": "ctest", "cmd": "ctest --test-dir build --output-on-failure", "needs": ["cmake"]},
-    {"name": "clang-tidy (incl. naming)", "cmd": "run-clang-tidy -p build -quiet '^(?!.*(_deps|/build/)).*'", "needs": ["run-clang-tidy"]}
+    {
+      "name": "clang-format",
+      "cmd": "find . \\( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \\) -not -path './build/*' -not -path './install/*' -not -path './log/*' -not -path './node_modules/*' -not -path './.venv/*' -print0 | xargs -0 -r clang-format --dry-run --Werror",
+      "needs": [
+        "clang-format"
+      ]
+    },
+    {
+      "name": "configure",
+      "cmd": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+      "needs": [
+        "cmake"
+      ]
+    },
+    {
+      "name": "build",
+      "cmd": "cmake --build build -j",
+      "needs": [
+        "cmake"
+      ]
+    },
+    {
+      "name": "ctest",
+      "cmd": "ctest --test-dir build --output-on-failure",
+      "needs": [
+        "cmake"
+      ]
+    },
+    {
+      "name": "clang-tidy (incl. naming)",
+      "cmd": "run-clang-tidy -p build -quiet '^(?!.*(_deps|/build/)).*'",
+      "needs": [
+        "run-clang-tidy"
+      ]
+    }
   ],
-  "source_globs": ["CMakeLists.txt", "**/*.cpp", "**/*.cc", "**/*.hpp", "**/*.h"],
+  "source_globs": [
+    "CMakeLists.txt",
+    "**/*.cpp",
+    "**/*.cc",
+    "**/*.hpp",
+    "**/*.h"
+  ],
   "mandatory_tests": [
-    {"desc": "a GoogleTest target registered with ctest", "checker": "cppTests"}
+    {
+      "desc": "a GoogleTest target registered with ctest",
+      "checker": "cppTests"
+    }
   ],
   "config_checks": [
-    {"file": "CMakeLists.txt", "contains": ["CMAKE_EXPORT_COMPILE_COMMANDS"], "hint": "clang-tidy needs compile_commands.json: set(CMAKE_EXPORT_COMPILE_COMMANDS ON)"},
-    {"file": ".clang-tidy", "contains": ["readability-identifier-naming"], "hint": "merge the naming CheckOptions from templates/cpp/scaffold/.clang-tidy"}
+    {
+      "file": "CMakeLists.txt",
+      "contains": [
+        "CMAKE_EXPORT_COMPILE_COMMANDS"
+      ],
+      "hint": "clang-tidy needs compile_commands.json: set(CMAKE_EXPORT_COMPILE_COMMANDS ON)"
+    },
+    {
+      "file": ".clang-tidy",
+      "contains": [
+        "readability-identifier-naming"
+      ],
+      "hint": "merge the naming CheckOptions from templates/cpp/scaffold/.clang-tidy"
+    }
   ]
 }

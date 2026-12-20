@@ -47,5 +47,5 @@ See [model-guide.md](model-guide.md). The short version: `opusplan` plus Haiku a
 
 ## Security defaults in this setup
 - `.env*`, keys, `~/.ssh` and credentials are denied for reading; `sudo` is denied.
-- Git commands that change state, `gh`/`glab`, package installs, `rm` and `docker run/up/down` always ask.
+- Git commands that change state, `gh`/`glab`, pip/uv/pnpm/apt installs and `docker rm/rmi/prune/compose up/down` always ask. `rm`, `npm install` and `docker run` are left to auto mode's check (catastrophic `rm -rf` is denied).
 - Project-level `.claude/settings.local.json` and `CLAUDE.local.md` are gitignored, for personal overrides.
