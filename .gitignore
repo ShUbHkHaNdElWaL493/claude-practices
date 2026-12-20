@@ -27,3 +27,4 @@ __pycache__/
 *.new
 .env
 .env.*
+.vscode/

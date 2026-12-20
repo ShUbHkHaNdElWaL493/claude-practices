@@ -30,10 +30,10 @@ spaces, because they sit under `jobs:`. GitLab jobs use the stages `lint`, `test
 ## 3. Test it
 ```bash
 mkdir -p /tmp/ws-new && cd /tmp/ws-new
-~/Documents/claude_practices/scripts/setup.sh <stack>      # fresh project
-~/Documents/claude_practices/scripts/check.sh               # must pass
+~/.claude/practices/scripts/setup.sh <stack>      # fresh project
+~/.claude/practices/scripts/check.sh               # must pass
 # then try an existing project of that kind: nothing overwritten, gaps reported
-~/Documents/claude_practices/scripts/add-workflow.sh github
+~/.claude/practices/scripts/add-workflow.sh github
 ```
 Add the stack to the table in README.md.
 

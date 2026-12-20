@@ -11,11 +11,12 @@ A portable setup for Claude Code that you can carry between machines:
 
 ## Set up on a new PC
 ```bash
-git clone <your-repo-url> ~/Documents/claude_practices
-cd ~/Documents/claude_practices
+git clone <your-repo-url> <clone-dir>   # any folder; keep it in place after installing
+cd <clone-dir>
 ./install.sh --dry-run    # preview the changes
-./install.sh
+./install.sh              # links ~/.claude/practices -> <clone-dir>
 ```
+After installing, use the repo through `~/.claude/practices`. If you move the clone, run `./install.sh` again.
 Only bash and python3 are required. The installer also sets up the **linters** the stacks use:
 - **ruff** and **hadolint** go into `~/.local/bin` (no sudo; ruff through `uv tool` when uv is installed,
   otherwise checksum-verified GitHub releases).
