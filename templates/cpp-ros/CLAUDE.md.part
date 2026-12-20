@@ -1,0 +1,10 @@
+<!-- stack:cpp-ros -->
+## C++ / ROS 2 ({{ROS_DISTRO}})
+- Always `source /opt/ros/{{ROS_DISTRO}}/setup.bash` first. The packages live in `ros/`; build from the repo root.
+- Deps: `rosdep install --from-paths ros --ignore-src -y` (ask first).
+- Build: `colcon build --base-paths ros --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo`
+- Test: `colcon test --base-paths ros && colcon test-result --verbose`
+  · one package: add `--packages-select {{PKG}}`
+- C++17, Google style via `.clang-format` (the hook formats edited files). Headers in `include/<pkg>/`.
+- Keep the logic in plain C++ libraries (unit-tested with gtest, no ROS needed); nodes stay thin.
+  Node behaviour is tested with launch_testing (`test/test_*_launch.py`), waiting with a timeout, never sleeps.

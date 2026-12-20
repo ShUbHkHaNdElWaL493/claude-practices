@@ -1,0 +1,8 @@
+<!-- stack:python -->
+## Python
+- Env and deps: `uv sync` (creates .venv from pyproject.toml). Add a dep: `uv add <pkg>` (ask first).
+- Test: `uv run pytest` · one test: `uv run pytest tests/test_x.py::test_name -q`
+- Lint/format: `uv run ruff check --fix . && uv run ruff format .` (the hook formats edited files automatically)
+- Code lives in `src/{{PKG}}/`, tests in `tests/test_*.py`. Type hints on public functions.
+- Tests: pytest, with `@pytest.mark.parametrize` for case tables and fixtures in `tests/conftest.py`;
+  check errors with `pytest.raises`. No network or sleeps in unit tests.

@@ -1,0 +1,14 @@
+# {{PROJECT}}
+
+<!-- Keep this file short: it is loaded on every turn. Commands and conventions only.
+     Personal notes go in CLAUDE.local.md (gitignored). -->
+
+## Purpose
+TODO: one or two sentences on what this project does.
+
+## Layout
+TODO: the key directories, one line each.
+
+## Rules
+- Every change comes with tests (see the stack sections below); keep the suite green.
+- CI is added with /add-ci once the repo is hosted. Git is handled by the user.

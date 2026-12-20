@@ -1,0 +1,29 @@
+  ros:
+    name: ROS 2 {{ROS_DISTRO}} (build + tests)
+    runs-on: ubuntu-latest
+    container: ros:{{ROS_DISTRO}}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          apt-get update
+          rosdep update
+          rosdep install --from-paths ros --ignore-src -y
+      - name: Check formatting
+        run: |
+          apt-get install -y clang-format
+          find ros \( -name '*.cpp' -o -name '*.hpp' -o -name '*.h' -o -name '*.cc' \) -print0 \
+            | xargs -0 -r clang-format --dry-run --Werror --style=file
+      - name: Build
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          colcon build --base-paths ros --event-handlers console_cohesion+
+      - name: Test
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          colcon test --base-paths ros --event-handlers console_cohesion+
+          colcon test-result --verbose

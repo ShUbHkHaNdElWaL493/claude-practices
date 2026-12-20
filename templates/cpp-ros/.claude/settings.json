@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(source /opt/ros/:*)",
+      "Bash(colcon build:*)",
+      "Bash(colcon test:*)",
+      "Bash(colcon test-result:*)",
+      "Bash(colcon list:*)",
+      "Bash(rosdep check:*)",
+      "Bash(ros2 pkg:*)",
+      "Bash(ros2 interface:*)",
+      "Bash(ros2 topic list:*)",
+      "Bash(ros2 node list:*)",
+      "Bash(cmake:*)",
+      "Bash(ctest:*)",
+      "Bash(clang-format:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-cpp-ros.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+# Claude Code runtime/private files must never be committed (global/.claude holds curated config only)
+.credentials.json
+**/.credentials.json
+**/projects/
+**/sessions/
+**/session-env/
+**/shell-snapshots/
+**/file-history/
+**/todos/
+**/plugins/
+**/cache/
+**/backups/
+**/telemetry/
+**/statsig/
+**/ide/
+**/plans/
+**/policy-limits*
+**/remote-settings*
+**/skills/synced/
+**/.trash/
+**/settings.local.json
+CLAUDE.local.md
+.claude.json
+# tooling
+__pycache__/
+*.pyc
+*.new
+.env
+.env.*
