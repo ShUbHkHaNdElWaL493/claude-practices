@@ -1,0 +1,14 @@
+<!-- stack:ros -->
+## ROS 2 ({{ROS_DISTRO}}) workspace
+- Packages live in `src/<package>/`; run everything from the workspace root, after `source /opt/ros/{{ROS_DISTRO}}/setup.bash`.
+- Deps: `rosdep install --from-paths src --ignore-src -y` (ask first; it uses sudo).
+- Build: `colcon build --base-paths src --symlink-install --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
+- Test: `colcon test --base-paths src && colcon test-result --verbose` · one pkg: `--packages-select <pkg>`
+- Files: `source install/setup.bash && python3 tools/check_ros_files.py` (XML/YAML/URDF/xacro)
+- New package: `ros2 pkg create --build-type ament_cmake|ament_python --license Apache-2.0 <pkg_name>` inside `src/`,
+  then follow the **ros-dev** skill (tests, layout, conventions). Use it for any C++, Python, launch,
+  URDF/xacro, YAML or msg/srv work here.
+- Naming: our convention for code (`my_variable`, `myFunction`, `MyClass`, `UPPER_SNAKE`). ROS names
+  (packages, nodes, topics, params, frames, msg fields) are snake_case. C++ naming is enforced by `.clang-tidy`.
+- Every package with code needs unit tests (gtest/pytest) plus a launch smoke test per node executable.
+  The `ament_lint_auto` lint tests stay on (uncrustify is replaced by clang-format).

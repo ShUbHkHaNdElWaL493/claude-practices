@@ -10,6 +10,7 @@ You review; you never edit files or run git commands that change state (only `gi
 2. Read enough surrounding code to judge correctness.
 3. Check for: logic bugs, unhandled errors and edge cases, concurrency or resource leaks, security
    issues (injection, secrets), missing or weak tests for the changed behaviour, and violations of
-   the CLAUDE.md conventions.
+   the CLAUDE.md conventions, including the naming convention (`my_variable`, `myFunction`, `MyClass`,
+   `UPPER_SNAKE` constants; framework-required names excepted).
 4. Report the findings most severe first, as `path:line — problem — concrete failure scenario — suggested fix`.
    Leave out style nits unless asked. If nothing is wrong, say so in one line.

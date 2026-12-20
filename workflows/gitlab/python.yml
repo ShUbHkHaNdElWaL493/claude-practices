@@ -1,0 +1,30 @@
+python:lint:
+  stage: lint
+  image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+  variables:
+    UV_CACHE_DIR: .uv-cache
+  cache:
+    key: uv-$CI_JOB_NAME
+    paths: [.uv-cache]
+  script:
+    - uv sync
+    - ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null)
+    - uv run ruff check ${ros_pkg_dirs:+--extend-exclude "${ros_pkg_dirs%,}"} .
+    - uv run ruff format --check ${ros_pkg_dirs:+--extend-exclude "${ros_pkg_dirs%,}"} .
+
+python:test:
+  stage: test
+  image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+  variables:
+    UV_CACHE_DIR: .uv-cache
+  cache:
+    key: uv-$CI_JOB_NAME
+    paths: [.uv-cache]
+  script:
+    - uv sync
+    - uv run pytest --cov --cov-report=term-missing --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+

@@ -1,0 +1,42 @@
+  ros:
+    name: ROS 2 {{ROS_DISTRO}} (build + tests + lint + files)
+    runs-on: ubuntu-latest
+    container: ros:{{ROS_DISTRO}}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          apt-get update
+          apt-get install -y clang-format clang-tidy liburdfdom-tools
+          rosdep update
+          rosdep install --from-paths src --ignore-src -y
+      - name: clang-format
+        run: |
+          find src \( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \) -print0 \
+            | xargs -0 -r clang-format --dry-run --Werror
+      - name: Build
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          colcon build --base-paths src --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Test (unit, launch, ament lint)
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          colcon test --base-paths src
+          colcon test-result --verbose
+      - name: clang-tidy (naming + bugs)
+        run: |
+          status=0
+          for build_dir in build/*/; do
+            [ -s "${build_dir}compile_commands.json" ] || continue
+            run-clang-tidy -p "$build_dir" -quiet "$PWD/src/.*" || status=1
+          done
+          exit $status
+      - name: XML / YAML / URDF files
+        run: |
+          source /opt/ros/{{ROS_DISTRO}}/setup.bash
+          source install/setup.bash
+          python3 tools/check_ros_files.py src

@@ -1,0 +1,15 @@
+  cpp:
+    name: C++ (format + build + tests + clang-tidy)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake g++ clang-format clang-tidy libgtest-dev
+      - name: clang-format
+        run: |
+          find . \( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \) -not -path './build/*' -print0 \
+            | xargs -0 -r clang-format --dry-run --Werror
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - run: cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
+      - name: clang-tidy (naming + bugs)
+        run: run-clang-tidy -p build -quiet '^(?!.*(_deps|/build/)).*'

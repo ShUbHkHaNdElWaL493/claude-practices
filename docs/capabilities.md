@@ -26,7 +26,7 @@ See [model-guide.md](model-guide.md). The short version: `opusplan` plus Haiku a
 | Feature | Where | Use it for |
 |---|---|---|
 | **Subagents** | `~/.claude/agents/`, `.claude/agents/` (`/agents`) | Specialised helpers with their own model, tools and context. Keeps the main context clean |
-| **Skills / slash commands** | `~/.claude/skills/<name>/SKILL.md`, `.claude/skills/` | Reusable workflows (`/new-workspace`, `/commit`). Loaded only when used, so cheaper than putting them in CLAUDE.md |
+| **Skills / slash commands** | `~/.claude/skills/<name>/SKILL.md`, `.claude/skills/` | Reusable workflows (`/setup`, `/check`, `/commit`). Loaded only when used, so cheaper than putting them in CLAUDE.md |
 | **Hooks** | `settings.json` → `hooks` (`/hooks`) | Things that must happen every time: format on edit, block dangerous commands, notify. Enforced by the tool itself, not by Claude remembering |
 | **MCP servers** | `claude mcp add …` (`/mcp`) | Connect GitHub, GitLab, databases, browsers, Figma, Slack… Each adds tool definitions to the context, so add only what you use, preferably per project (`.mcp.json`) |
 | **Plugins** | `/plugin` | Install bundles of skills, agents, hooks and MCP servers from marketplaces, or share your own |

@@ -1,0 +1,23 @@
+{
+  "tools": [
+    {"cmd": "node", "needed_for": "running JS/TS, tests", "required": true, "install": "install nvm (https://github.com/nvm-sh/nvm), then: nvm install --lts"},
+    {"cmd": "npm", "needed_for": "deps and scripts (/check)", "required": true, "install": "comes with node"}
+  ],
+  "checks": [
+    {"name": "install deps", "cmd": "if [ -d node_modules ]; then echo 'node_modules present'; elif [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi", "needs": ["npm"]},
+    {"name": "eslint (incl. naming)", "cmd": "npm run lint", "needs": ["npm"]},
+    {"name": "typecheck", "cmd": "npm run typecheck", "needs": ["npm"]},
+    {"name": "vitest", "cmd": "npm test", "needs": ["npm"]},
+    {"name": "build", "cmd": "npm run build", "needs": ["npm"]}
+  ],
+  "source_globs": ["package.json", "src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.mjs"],
+  "mandatory_tests": [
+    {"desc": "smoke test: every module under src/ loads", "path": "tests/smoke.test.ts"},
+    {"desc": "unit tests for each public module (*.test.ts)", "path": "tests/*.test.ts", "min_count": 2}
+  ],
+  "config_checks": [
+    {"file": "package.json", "json_keys": ["scripts.test", "scripts.lint", "scripts.typecheck", "scripts.build", "devDependencies.vitest", "devDependencies.eslint", "devDependencies.typescript-eslint", "devDependencies.typescript"],
+     "hint": "the scripts test/lint/typecheck/build and the dev deps vitest, eslint, typescript-eslint, typescript, prettier are needed by /check and CI. Compare with templates/js-ts/example/package.json"},
+    {"file": "eslint.config.js", "contains": ["naming-convention"], "hint": "add the @typescript-eslint/naming-convention block from templates/js-ts/scaffold/eslint.config.js"}
+  ]
+}

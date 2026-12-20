@@ -27,7 +27,7 @@
 - Watch `ctx %` and `$` in the status line. `/cost` and `/usage` show the details.
 
 ## Your own agents
-Create one with `/agents` or a file in `~/.claude/agents/<name>.md` (all projects) or
+Create one in this repo at `global/.claude/agents/<name>.md` (all projects, then `./install.sh`) or
 `.claude/agents/<name>.md` (one project):
 ```markdown
 ---
@@ -38,4 +38,3 @@ model: haiku
 ---
 Instructions…
 ```
-Then run `scripts/sync-global.sh` so it is saved in this repo.

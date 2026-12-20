@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(source /opt/ros/:*)",
+      "Bash(source install/setup.bash:*)",
+      "Bash(colcon build:*)",
+      "Bash(colcon test:*)",
+      "Bash(colcon test-result:*)",
+      "Bash(colcon list:*)",
+      "Bash(colcon graph:*)",
+      "Bash(rosdep check:*)",
+      "Bash(ros2 pkg:*)",
+      "Bash(ros2 interface:*)",
+      "Bash(ros2 topic list:*)",
+      "Bash(ros2 node list:*)",
+      "Bash(ros2 param list:*)",
+      "Bash(xacro:*)",
+      "Bash(check_urdf:*)",
+      "Bash(xmllint:*)",
+      "Bash(clang-format:*)",
+      "Bash(clang-tidy:*)",
+      "Bash(run-clang-tidy:*)",
+      "Bash(python3 tools/check_ros_files.py:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-ros.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

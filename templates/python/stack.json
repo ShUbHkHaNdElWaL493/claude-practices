@@ -1,0 +1,78 @@
+{
+  "tools": [
+    {
+      "cmd": "python3",
+      "needed_for": "hooks, smoke test",
+      "required": true,
+      "install": "sudo apt install python3"
+    },
+    {
+      "cmd": "uv",
+      "needed_for": "venv, deps, running pytest/ruff (/check)",
+      "required": true,
+      "install": "curl -LsSf https://astral.sh/uv/install.sh | sh"
+    },
+    {
+      "cmd": "ruff",
+      "needed_for": "format-on-edit hook (optional; the project's .venv ruff is used if present)",
+      "required": false,
+      "install": "uv tool install ruff"
+    }
+  ],
+  "checks": [
+    {
+      "name": "install deps",
+      "cmd": "uv sync --quiet",
+      "needs": [
+        "uv"
+      ]
+    },
+    {
+      "name": "ruff lint",
+      "cmd": "ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null); uv run ruff check ${ros_pkg_dirs:+--extend-exclude \"${ros_pkg_dirs%,}\"} .",
+      "needs": [
+        "uv"
+      ]
+    },
+    {
+      "name": "ruff format",
+      "cmd": "ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null); uv run ruff format --check ${ros_pkg_dirs:+--extend-exclude \"${ros_pkg_dirs%,}\"} .",
+      "needs": [
+        "uv"
+      ]
+    },
+    {
+      "name": "pytest",
+      "cmd": "uv run pytest -q",
+      "needs": [
+        "uv"
+      ]
+    }
+  ],
+  "source_globs": [
+    "**/*.py"
+  ],
+  "mandatory_tests": [
+    {
+      "desc": "import smoke test for every module",
+      "path": "tests/test_smoke.py"
+    },
+    {
+      "desc": "unit tests for each public module (test_<module>.py)",
+      "path": "tests/test_*.py",
+      "min_count": 2
+    }
+  ],
+  "config_checks": [
+    {
+      "file": "pyproject.toml",
+      "contains": [
+        "[tool.pytest.ini_options]",
+        "[tool.ruff",
+        "pytest",
+        "ruff"
+      ],
+      "hint": "needs a pytest config (testpaths, plus the '-p no:launch_testing \u2026' addopts if ROS is ever sourced), a ruff config, and pytest + ruff in [dependency-groups].dev. Compare with templates/python/example/pyproject.toml"
+    }
+  ]
+}

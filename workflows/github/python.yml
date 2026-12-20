@@ -1,0 +1,15 @@
+  python:
+    name: Python (lint + tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - name: Ruff (ROS packages are left to ament_flake8)
+        run: |
+          ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null)
+          uv run ruff check ${ros_pkg_dirs:+--extend-exclude "${ros_pkg_dirs%,}"} .
+          uv run ruff format --check ${ros_pkg_dirs:+--extend-exclude "${ros_pkg_dirs%,}"} .
+      - run: uv run pytest --cov --cov-report=term-missing

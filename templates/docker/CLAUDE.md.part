@@ -1,7 +1,7 @@
 <!-- stack:docker -->
 ## Docker
 - Build: `docker build -t {{PROJECT}}:dev .` · Compose: `docker compose build` (`up`/`down` ask first)
-- Smoke test (builds the image and checks the container runs): `bash tests/container_smoke.sh`
+- Smoke test (build, non-root, smoke command from `tests/container_smoke.conf`): `bash tests/container_smoke.sh` (mandatory)
 - Lint: `hadolint Dockerfile` (the hook runs it on edits if installed)
 - Dockerfile rules: pin base image tags, run as non-root, use multi-stage builds for compiled code,
   keep `.dockerignore` current, never bake secrets into the image (use env/secrets at runtime).

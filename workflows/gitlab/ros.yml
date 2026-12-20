@@ -1,0 +1,20 @@
+ros:format:
+  stage: lint
+  image: ros:{{ROS_DISTRO}}
+  script:
+    - apt-get update && apt-get install -y clang-format
+    - find src \( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \) -print0 | xargs -0 -r clang-format --dry-run --Werror
+
+ros:test:
+  stage: test
+  image: ros:{{ROS_DISTRO}}
+  script:
+    - source /opt/ros/{{ROS_DISTRO}}/setup.bash
+    - apt-get update && apt-get install -y clang-tidy liburdfdom-tools
+    - rosdep update && rosdep install --from-paths src --ignore-src -y
+    - colcon build --base-paths src --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    - colcon test --base-paths src
+    - colcon test-result --verbose
+    - for build_dir in build/*/; do [ -s "${build_dir}compile_commands.json" ] || continue; run-clang-tidy -p "$build_dir" -quiet "$PWD/src/.*" || exit 1; done
+    - source install/setup.bash && python3 tools/check_ros_files.py src
+

@@ -1,17 +1,32 @@
 #!/usr/bin/env bash
-# Smoke test: the image builds, runs as non-root, and passes its healthcheck command.
+# Mandatory smoke test (claude_practices): the image builds, does not run as root, and (optionally)
+# a smoke command prints the expected output. Project settings go in tests/container_smoke.conf:
+#   SMOKE_ARGS=(healthcheck)   # arguments passed to `docker run <image>`; empty = skip the run step
+#   SMOKE_EXPECT="ok"          # exact expected stdout; empty = only require exit code 0
+#   DOCKERFILE="Dockerfile"    # Dockerfile to build
 set -euo pipefail
 cd "$(dirname "$0")/.."
-image="{{PROJECT}}:smoke-test"
+SMOKE_ARGS=()
+SMOKE_EXPECT=""
+DOCKERFILE="Dockerfile"
+# shellcheck disable=SC1091
+[ -f tests/container_smoke.conf ] && source tests/container_smoke.conf
+
+image_tag="$(printf '%s' "$(basename "$PWD")" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_.-' '-'):smoke-test"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-docker build --quiet -t "$image" . >/dev/null || fail "docker build"
-trap 'docker image rm -f "$image" >/dev/null 2>&1 || true' EXIT
+docker build --quiet -f "$DOCKERFILE" -t "$image_tag" . >/dev/null || fail "docker build ($DOCKERFILE)"
+trap 'docker image rm -f "$image_tag" >/dev/null 2>&1 || true' EXIT
 
-out=$(docker run --rm "$image" healthcheck) || fail "container exited non-zero"
-[ "$out" = "ok" ] || fail "healthcheck printed '$out', expected 'ok'"
+image_user="$(docker image inspect -f '{{.Config.User}}' "$image_tag")"
+case "$image_user" in
+  ""|root|0|0:*|root:*) fail "image runs as root: add a non-root USER to $DOCKERFILE" ;;
+esac
 
-uid=$(docker run --rm --entrypoint id "$image" -u)
-[ "$uid" != "0" ] || fail "container runs as root"
-
-echo "PASS: container smoke test"
+if [ "${#SMOKE_ARGS[@]}" -gt 0 ]; then
+  smoke_output="$(docker run --rm "$image_tag" "${SMOKE_ARGS[@]}")" || fail "smoke command exited non-zero"
+  if [ -n "$SMOKE_EXPECT" ] && [ "$smoke_output" != "$SMOKE_EXPECT" ]; then
+    fail "smoke command printed '$smoke_output', expected '$SMOKE_EXPECT'"
+  fi
+fi
+echo "PASS: container smoke test ($image_tag)"

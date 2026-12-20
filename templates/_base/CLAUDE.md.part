@@ -10,5 +10,5 @@ TODO: one or two sentences on what this project does.
 TODO: the key directories, one line each.
 
 ## Rules
-- Every change comes with tests (see the stack sections below); keep the suite green.
-- CI is added with /add-ci once the repo is hosted. Git is handled by the user.
+- Every change comes with tests (see the stack sections below); /check (local CI) must pass.
+- CI is added with /add-workflow once the repo is hosted. Git is handled by the user.

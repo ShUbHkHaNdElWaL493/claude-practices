@@ -1,0 +1,25 @@
+{
+  "tools": [
+    {"cmd": "ros2", "needed_for": "ROS 2 itself (source /opt/ros/<distro>/setup.bash)", "required": true, "install": "https://docs.ros.org/en/jazzy/Installation.html (Ubuntu debs)"},
+    {"cmd": "colcon", "needed_for": "build + test (/check)", "required": true, "install": "sudo apt install python3-colcon-common-extensions"},
+    {"cmd": "rosdep", "needed_for": "installing package deps", "required": true, "install": "sudo apt install python3-rosdep && sudo rosdep init && rosdep update"},
+    {"cmd": "clang-format", "needed_for": "C++ format hook + format check", "required": true, "install": "sudo apt install clang-format"},
+    {"cmd": "run-clang-tidy", "needed_for": "C++ naming + bug checks", "required": true, "install": "sudo apt install clang-tidy"},
+    {"cmd": "xacro", "needed_for": "URDF/xacro validation", "required": false, "install": "sudo apt install ros-<distro>-xacro"},
+    {"cmd": "check_urdf", "needed_for": "URDF validation", "required": false, "install": "sudo apt install liburdfdom-tools"}
+  ],
+  "ros": true,
+  "checks": [
+    {"name": "colcon build", "cmd": "colcon build --base-paths src --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON", "needs": ["colcon"]},
+    {"name": "colcon test (unit, launch, ament lint)", "cmd": "colcon test --base-paths src && colcon test-result --verbose", "needs": ["colcon"]},
+    {"name": "clang-format", "cmd": "find src \\( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \\) -print0 | xargs -0 -r clang-format --dry-run --Werror", "needs": ["clang-format"]},
+    {"name": "clang-tidy (incl. naming)", "cmd": "status=0; for build_dir in build/*/; do [ -s \"${build_dir}compile_commands.json\" ] || continue; run-clang-tidy -p \"$build_dir\" -quiet \"$PWD/src/.*\" || status=1; done; exit $status", "needs": ["run-clang-tidy"]},
+    {"name": "XML/YAML/URDF files", "cmd": "if [ -f install/setup.bash ]; then source install/setup.bash; fi; python3 tools/check_ros_files.py src", "needs": ["python3"]}
+  ],
+  "source_globs": ["src/*/package.xml", "src/**/package.xml"],
+  "mandatory_tests": [
+    {"desc": "per package: ament_lint_auto lint tests, unit tests when it has code, a launch smoke test per node executable", "checker": "rosPackages"},
+    {"desc": "workspace file checker", "path": "tools/check_ros_files.py"}
+  ],
+  "config_checks": []
+}

@@ -14,11 +14,11 @@ import sys
 from pathlib import Path
 
 
-def merge(base, overlay):
+def mergeValues(base, overlay):
     if isinstance(base, dict) and isinstance(overlay, dict):
         out = dict(base)
         for key, value in overlay.items():
-            out[key] = merge(out[key], value) if key in out else value
+            out[key] = mergeValues(out[key], value) if key in out else value
         return out
     if isinstance(base, list) and isinstance(overlay, list):
         out = list(base)
@@ -32,14 +32,14 @@ def merge(base, overlay):
     return overlay
 
 
-def merge_files(paths):
+def mergeFiles(paths):
     result = {}
     for p in paths:
         p = Path(p)
         if p.is_file():
             text = p.read_text().strip()
             if text:
-                result = merge(result, json.loads(text))
+                result = mergeValues(result, json.loads(text))
     return result
 
 
@@ -48,7 +48,7 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     out, inputs = Path(argv[1]), argv[2:]
-    merged = merge_files(inputs)
+    merged = mergeFiles(inputs)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(merged, indent=2) + "\n")
     return 0

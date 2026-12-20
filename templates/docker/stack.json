@@ -1,0 +1,17 @@
+{
+  "tools": [
+    {"cmd": "docker", "needed_for": "build + smoke test (/check)", "required": true, "install": "https://docs.docker.com/engine/install/ (then add yourself to the docker group)"},
+    {"cmd": "hadolint", "needed_for": "Dockerfile lint (hook + /check)", "required": false, "install": "download the binary from https://github.com/hadolint/hadolint/releases into ~/.local/bin"}
+  ],
+  "checks": [
+    {"name": "hadolint", "cmd": "hadolint Dockerfile", "needs": ["hadolint"]},
+    {"name": "container smoke test", "cmd": "bash tests/container_smoke.sh", "needs": ["docker"]}
+  ],
+  "source_globs": ["Dockerfile", "**/Dockerfile*", "compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml"],
+  "mandatory_tests": [
+    {"desc": "container smoke test (build, non-root, smoke command)", "path": "tests/container_smoke.sh"}
+  ],
+  "config_checks": [
+    {"file": "Dockerfile", "contains": ["USER"], "hint": "the image must run as a non-root USER (the smoke test fails otherwise)"}
+  ]
+}

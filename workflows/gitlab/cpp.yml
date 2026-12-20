@@ -1,0 +1,17 @@
+cpp:format:
+  stage: lint
+  image: ubuntu:24.04
+  script:
+    - apt-get update && apt-get install -y clang-format findutils
+    - find . \( -name '*.cpp' -o -name '*.cc' -o -name '*.hpp' -o -name '*.h' \) -not -path './build/*' -print0 | xargs -0 -r clang-format --dry-run --Werror
+
+cpp:test:
+  stage: test
+  image: ubuntu:24.04
+  script:
+    - apt-get update && apt-get install -y cmake g++ clang-tidy libgtest-dev
+    - cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    - cmake --build build -j
+    - ctest --test-dir build --output-on-failure
+    - run-clang-tidy -p build -quiet '^(?!.*(_deps|/build/)).*'
+
