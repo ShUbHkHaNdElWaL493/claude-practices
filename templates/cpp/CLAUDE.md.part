@@ -1,10 +1,6 @@
 <!-- stack:cpp -->
 ## C++ (CMake)
 - Configure: `cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug` · build: `cmake --build build -j`
-- Test: `ctest --test-dir build --output-on-failure` · one test: add `-R <Regex>`
-- Lint: `run-clang-tidy -p build -quiet '^(?!.*(_deps|/build/)).*'` (naming plus bug checks; errors fail CI)
-- C++17, Google style via `.clang-format` (the hook formats edited files). Headers in `include/{{PKG}}/`,
-  sources in `src/`, GoogleTest tests in `tests/`, registered with `gtest_discover_tests`.
-- Naming is enforced by `.clang-tidy`: `my_variable`, `myFunction()`/methods, `MyClass`, members like
-  variables (no prefix or suffix), `UPPER_SNAKE` for constexpr/static/global constants and enum values.
-- Keep logic in libraries so it can be unit-tested; `main` stays thin. Every library needs gtest tests.
+- Test: `ctest --test-dir build --output-on-failure` (one: `-R <regex>`) · lint: `run-clang-tidy -p build -quiet '^(?!.*(_deps|/build/)).*'`
+- C++17. Headers in `include/{{PKG}}/`, sources in `src/`, GoogleTest in `tests/` via `gtest_discover_tests`.
+  Naming is enforced by `.clang-tidy` (members like variables, no prefix/suffix). Keep `main` thin.

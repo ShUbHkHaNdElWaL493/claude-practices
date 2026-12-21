@@ -9,7 +9,7 @@
       - run: uv sync
       - name: Ruff (ROS packages are left to ament_flake8)
         run: |
-          ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null)
-          uv run ruff check ${ros_pkg_dirs:+--extend-exclude "${ros_pkg_dirs%,}"} .
-          uv run ruff format --check ${ros_pkg_dirs:+--extend-exclude "${ros_pkg_dirs%,}"} .
+          ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -exec dirname {} \; 2>/dev/null | paste -sd, -)
+          uv run ruff check ${ros_pkg_dirs:+--extend-exclude "$ros_pkg_dirs"} .
+          uv run ruff format --check ${ros_pkg_dirs:+--extend-exclude "$ros_pkg_dirs"} .
       - run: uv run pytest --cov --cov-report=term-missing

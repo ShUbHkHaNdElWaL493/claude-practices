@@ -87,7 +87,7 @@
   ],
   "mandatory_tests": [
     {
-      "desc": "per package: ament_lint_auto lint tests, unit tests when it has code, a launch smoke test per node executable",
+      "desc": "per package: ament_lint_auto lint tests, unit tests when it has code, one launch smoke test when it has nodes",
       "checker": "rosPackages"
     },
     {

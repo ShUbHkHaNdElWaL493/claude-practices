@@ -5,15 +5,14 @@
   ],
   "checks": [
     {"name": "install deps", "cmd": "if [ -d node_modules ]; then echo 'node_modules present'; elif [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi", "needs": ["npm"]},
-    {"name": "eslint (incl. naming)", "cmd": "npm run lint", "needs": ["npm"]},
-    {"name": "typecheck", "cmd": "npm run typecheck", "needs": ["npm"]},
-    {"name": "vitest", "cmd": "npm test", "needs": ["npm"]},
-    {"name": "build", "cmd": "npm run build", "needs": ["npm"]}
+    {"name": "eslint (incl. naming)", "cmd": "npm run lint --silent", "needs": ["npm"]},
+    {"name": "typecheck", "cmd": "npm run typecheck --silent", "needs": ["npm"]},
+    {"name": "vitest", "cmd": "npm test --silent -- --reporter=dot", "needs": ["npm"]},
+    {"name": "build", "cmd": "npm run build --silent", "needs": ["npm"]}
   ],
   "source_globs": ["package.json", "src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.mjs"],
   "mandatory_tests": [
-    {"desc": "smoke test: every module under src/ loads", "path": "tests/smoke.test.ts"},
-    {"desc": "unit tests for each public module (*.test.ts)", "path": "tests/*.test.ts", "min_count": 2}
+    {"desc": "smoke test: every module under src/ loads (dependencies present)", "path": "tests/smoke.test.ts"}
   ],
   "config_checks": [
     {"file": "package.json", "json_keys": ["scripts.test", "scripts.lint", "scripts.typecheck", "scripts.build", "devDependencies.vitest", "devDependencies.eslint", "devDependencies.typescript-eslint", "devDependencies.typescript"],

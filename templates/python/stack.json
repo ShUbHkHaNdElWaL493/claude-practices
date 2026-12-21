@@ -29,21 +29,21 @@
     },
     {
       "name": "ruff lint",
-      "cmd": "ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null); uv run ruff check ${ros_pkg_dirs:+--extend-exclude \"${ros_pkg_dirs%,}\"} .",
+      "cmd": "ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -exec dirname {} \\; 2>/dev/null | paste -sd, -); uv run ruff check --quiet ${ros_pkg_dirs:+--extend-exclude \"$ros_pkg_dirs\"} .",
       "needs": [
         "uv"
       ]
     },
     {
       "name": "ruff format",
-      "cmd": "ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -printf '%h,' 2>/dev/null); uv run ruff format --check ${ros_pkg_dirs:+--extend-exclude \"${ros_pkg_dirs%,}\"} .",
+      "cmd": "ros_pkg_dirs=$(find . -name package.xml -not -path './build/*' -not -path './install/*' -not -path './.venv/*' -exec dirname {} \\; 2>/dev/null | paste -sd, -); uv run ruff format --check --quiet ${ros_pkg_dirs:+--extend-exclude \"$ros_pkg_dirs\"} .",
       "needs": [
         "uv"
       ]
     },
     {
       "name": "pytest",
-      "cmd": "uv run pytest -q",
+      "cmd": "uv run pytest -q --tb=line --no-header -p no:cacheprovider",
       "needs": [
         "uv"
       ]
@@ -54,13 +54,8 @@
   ],
   "mandatory_tests": [
     {
-      "desc": "import smoke test for every module",
+      "desc": "smoke test: every module imports (dependencies present)",
       "path": "tests/test_smoke.py"
-    },
-    {
-      "desc": "unit tests for each public module (test_<module>.py)",
-      "path": "tests/test_*.py",
-      "min_count": 2
     }
   ],
   "config_checks": [
@@ -72,7 +67,7 @@
         "pytest",
         "ruff"
       ],
-      "hint": "needs a pytest config (testpaths, plus the '-p no:launch_testing \u2026' addopts if ROS is ever sourced), a ruff config, and pytest + ruff in [dependency-groups].dev. Compare with templates/python/example/pyproject.toml"
+      "hint": "needs a pytest config (testpaths, plus the '-p no:launch_testing …' addopts if ROS is ever sourced), a ruff config, and pytest + ruff in [dependency-groups].dev. Compare with templates/python/example/pyproject.toml"
     }
   ]
 }

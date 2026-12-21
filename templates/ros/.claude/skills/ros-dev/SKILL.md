@@ -23,7 +23,7 @@ msg/srv field). Interface *types* are PascalCase files (`RobotState.msg`, `SetMo
 - Format: clang-format (the hook does it); naming and bugs: `.clang-tidy` (checked by /check).
 - Tests (CMakeLists `if(BUILD_TESTING)`):
   - unit: `find_package(ament_cmake_gtest REQUIRED)` + `ament_add_gtest(test_x test/test_x.cpp)`, link the library
-  - node smoke: `find_package(launch_testing_ament_cmake REQUIRED)` + `add_launch_test(test/test_<node>_launch.py TIMEOUT 60)`
+  - launch smoke (one per package): `find_package(launch_testing_ament_cmake REQUIRED)` + `add_launch_test(test/test_<pkg>_launch.py TIMEOUT 60)`
   - package.xml: `<test_depend>ament_cmake_gtest</test_depend>`, `launch_testing_ament_cmake`, `launch_ros`, `rclpy`
 
 ## Python (ament_python)
@@ -32,12 +32,12 @@ msg/srv field). Interface *types* are PascalCase files (`RobotState.msg`, `SetMo
 - Style is set by ament_flake8 (run by `colcon test`): **single quotes**, Google import order, max 99
   columns, and the docstring rules pep257 enforces. Don't run ruff format on ROS packages.
   Functions/methods still use camelCase (`def onMessage(self, msg)`) and variables snake_case.
-- Unit tests: `test/test_<module>.py` (pytest, plain functions `def testParsesEmptyScan():`).
+- Unit tests: `test/test_<module>.py` (pytest, plain functions `def testParsesEmptyScan():`), a few per module.
   Keep `test_flake8.py`, `test_pep257.py` (and `test_copyright.py` once a license header is used).
 
-## Launch smoke test (one per node executable)
-`test/test_<node>_launch.py`: a `@pytest.mark.launch_test` `generate_test_description()` that starts the
-node (with its params YAML) plus `ReadyToTest()`; a test that waits (spin_once with a deadline, never a
+## Launch smoke test (one per package with nodes)
+`test/test_<pkg>_launch.py`: a `@pytest.mark.launch_test` `generate_test_description()` that starts the
+package's main node(s) (with their params YAML) plus `ReadyToTest()`; a test that waits (spin_once with a deadline, never a
 fixed sleep) until the node publishes or advertises what it should; and a `post_shutdown_test` with
 `launch_testing.asserts.assertExitCodes(proc_info, allowable_exit_codes=[0, -2, -15])`.
 

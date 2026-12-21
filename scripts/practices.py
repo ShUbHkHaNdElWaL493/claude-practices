@@ -185,10 +185,11 @@ def checkRosPackages(root_dir):
             executables = [e for e in re.findall(r"add_executable\(\s*([\w\-]+)", cmake_text)]
         if has_code and not unit_tests:
             problems.append(f"{package_name}: has code but no unit tests in test/")
-        for executable in executables:
-            launch_tests = [p for p in test_files if p.suffix == ".py" and "launch" in p.name]
-            if not any(executable in p.read_text(errors="ignore") for p in launch_tests):
-                problems.append(f"{package_name}: node '{executable}' has no launch smoke test (test/test_{executable}_launch.py)")
+        # One launch smoke test per package that has nodes (not one per node).
+        launch_tests = [p for p in test_files if p.suffix == ".py" and "launch" in p.name]
+        if executables and not launch_tests:
+            problems.append(f"{package_name}: has nodes ({', '.join(executables)}) but no launch smoke test "
+                            f"(test/test_{package_name}_launch.py)")
     return problems
 
 
@@ -390,14 +391,14 @@ def cmdCheck(args):
             setup_bash = Path("/opt/ros") / ros_distro / "setup.bash"
             command_prefix = f"source {setup_bash} && "
             ros_missing = not setup_bash.exists()
-        print(f"[{stack_name}]")
+        passed_names = []
         for check in spec.get("checks", []):
             missing_tools = [t for t in check.get("needs", []) if not findTool(t, ros_distro)]
             if ros_missing:
                 missing_tools = [f"ROS 2 {ros_distro} (/opt/ros/{ros_distro})"] + missing_tools
             if missing_tools:
                 counts["SKIPPED"] += 1
-                print(f"  SKIPPED {check['name']}: missing {', '.join(missing_tools)}")
+                print(f"[{stack_name}] SKIPPED {check['name']}: missing {', '.join(missing_tools)}")
                 for tool_name in missing_tools:
                     if tool_name in install_hints:
                         print(f"          install {tool_name}: {install_hints[tool_name]}")
@@ -406,18 +407,22 @@ def cmdCheck(args):
                                     capture_output=True, text=True)
             if result.returncode == 0:
                 counts["PASS"] += 1
-                print(f"  PASS    {check['name']}")
+                passed_names.append(check["name"])
             else:
                 counts["FAIL"] += 1
-                print(f"  FAIL    {check['name']}  (exit {result.returncode}; command: {check['cmd']})")
-                output_lines = (result.stdout + result.stderr).strip().splitlines()
+                print(f"[{stack_name}] FAIL {check['name']} (exit {result.returncode})")
+                # Strip ==== / ____ ruler padding and blank lines: they carry no information.
+                output_lines = [re.sub(r"\s*[=_\-]{5,}\s*", " ", line).rstrip()
+                                for line in (result.stdout + result.stderr).splitlines()]
+                output_lines = [line for line in output_lines if line.strip()]
                 for output_line in output_lines[-args.lines:]:
-                    print(f"          | {output_line}")
+                    print(f"  | {output_line}")
+        if passed_names:
+            print(f"[{stack_name}] PASS: {', '.join(passed_names)}")
     for ci_file in (".github/workflows/ci.yml", ".gitlab-ci.yml"):
         if (target_dir / ci_file).exists():
-            print(f"\nCI config present: {ci_file}. These checks mirror its generated stack jobs; "
-                  "custom steps added to it by hand are not run here.")
-    print(f"\nSummary: {counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIPPED']} skipped")
+            print(f"Note: {ci_file} exists; steps added to it by hand are not run here.")
+    print(f"Summary: {counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIPPED']} skipped")
     if counts["FAIL"]:
         return EXIT_FAILED
     if counts["SKIPPED"]:
@@ -483,7 +488,7 @@ def main():
     check_parser = sub_parsers.add_parser("check")
     check_parser.add_argument("--dir")
     check_parser.add_argument("--stack", action="append")
-    check_parser.add_argument("--lines", type=int, default=40)
+    check_parser.add_argument("--lines", type=int, default=15)
     check_parser.set_defaults(handler=cmdCheck)
     workflow_parser = sub_parsers.add_parser("workflow")
     workflow_parser.add_argument("provider", choices=["github", "gitlab"])

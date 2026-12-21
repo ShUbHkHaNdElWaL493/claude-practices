@@ -10,8 +10,8 @@
 - **`opusplan`** (the global default): Opus while you are in **plan mode**, Sonnet once you approve and
   it starts editing. You get Opus reasoning where it matters and Sonnet prices for the bulk of the tokens.
 - **Subagents pinned to models**: `explorer` and `test-runner` run on Haiku, `test-writer` and
-  `reviewer` on Sonnet. Claude hands work to them on its own (or ask: "use the explorer agent to…").
-  They work in **their own context**, so only their short report enters your conversation.
+  `reviewer` on Sonnet. Only their short report enters your conversation, but every agent start costs
+  ~10–20k tokens of setup, so they pay off for big searches and long test output, not for one grep.
 
 ## Switching by hand
 - `/model` opens the picker; `/model haiku`, `/model sonnet`, `/model opus`, `/model opusplan`.

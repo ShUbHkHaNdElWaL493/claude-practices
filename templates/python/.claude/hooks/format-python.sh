@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# PostToolUse hook: ruff-fix and ruff-format the edited Python file. Silent no-op if ruff is missing.
+# PostToolUse hook: ruff-format the edited Python file. Silent no-op if ruff is missing.
+# Format only: `ruff check --fix` would delete an import Claude added one edit before using it.
+# Lint problems are reported by /check instead.
 f=$(python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("tool_input",{}).get("file_path",""))
 except Exception: pass' 2>/dev/null)
@@ -16,6 +18,5 @@ root="${CLAUDE_PROJECT_DIR:-.}"
 if [ -x "$root/.venv/bin/ruff" ]; then ruff="$root/.venv/bin/ruff"
 elif command -v ruff >/dev/null 2>&1; then ruff=ruff
 else exit 0; fi
-"$ruff" check --fix --quiet "$f" >/dev/null 2>&1
 "$ruff" format --quiet "$f" >/dev/null 2>&1
 exit 0

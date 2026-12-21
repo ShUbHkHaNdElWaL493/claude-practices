@@ -5,6 +5,7 @@
 # - Files installed by an earlier run but since removed from the repo are deleted (backed up too)
 # - Other files in ~/.claude (credentials, sessions, your own extra skills...) are never touched
 # - ~/.claude/practices becomes a symlink to this repo (the skills use its templates and scripts)
+# - ~/.local/bin/practices-check and practices-setup link to scripts/check.sh and setup.sh
 # - Linters: ruff and hadolint are installed into ~/.local/bin if missing (no sudo, checksum-verified);
 #   apt/brew linters (clang-format, clang-tidy, ROS URDF tools) are installed only after you confirm in
 #   an interactive terminal, otherwise the command is printed. Skip all of it with --no-tools.
@@ -270,6 +271,20 @@ elif [ -e "$link_path" ]; then
 else
   run ln -s "$repo_dir" "$link_path"; say "  linked    practices -> $repo_dir"; changed=1
 fi
+
+# --- short commands on PATH: practices-check, practices-setup ---------------------------
+for command_entry in "practices-check:check.sh" "practices-setup:setup.sh"; do
+  command_link="$bin_dir/${command_entry%%:*}"
+  command_target="$repo_dir/scripts/${command_entry#*:}"
+  if [ -L "$command_link" ] && [ "$(readlink "$command_link")" = "$command_target" ]; then continue; fi
+  if [ -e "$command_link" ] && [ ! -L "$command_link" ]; then
+    say "  WARNING: $command_link exists and is not a symlink; left alone."; continue
+  fi
+  run mkdir -p "$bin_dir"
+  run ln -sfn "$command_target" "$command_link"
+  say "  linked    ${command_link/#$HOME/\~} -> scripts/${command_entry#*:}"; changed=1
+done
+reportPath
 
 if [ "$changed" = 0 ]; then
   say "Already up to date."

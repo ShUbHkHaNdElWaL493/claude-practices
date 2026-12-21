@@ -1,10 +1,6 @@
 <!-- stack:js-ts -->
 ## JavaScript / TypeScript
-- Install: `npm install` (ask first). Node ≥ 20, ESM (`"type": "module"`), TypeScript strict mode.
-- Test: `npm test` (vitest run) · one file: `npx vitest run tests/x.test.ts` · watch: `npm run test:watch`
-- Typecheck: `npm run typecheck` · lint: `npm run lint` · format: `npm run format` (the hook formats edited files)
-- Naming is enforced by eslint (`@typescript-eslint/naming-convention`): `my_variable`, `myFunction`,
-  `MyClass`, `UPPER_SNAKE` constants. Variables that hold functions are camelCase. Use `// eslint-disable-next-line` only for external APIs.
-- Code in `src/`, tests in `tests/*.test.ts`. Use `describe`/`it`, `it.each` for case tables,
-  `expect(() => ...).toThrow()` for errors, and `vi.useFakeTimers()` instead of real waits.
-  `tests/smoke.test.ts` (every module loads) is mandatory: keep it.
+- Install: `npm install` (ask first). Node ≥ 20, ESM, TypeScript strict.
+- Test: `npm test` · one file: `npx vitest run tests/x.test.ts` · typecheck: `npm run typecheck` · lint: `npm run lint`
+- Naming is enforced by eslint; variables holding functions are camelCase. Code in `src/`, tests in
+  `tests/*.test.ts`. Keep `tests/smoke.test.ts`.

@@ -1,8 +1,11 @@
 # {{PROJECT}}
 
-TODO: what this project does.
+TODO: one sentence on what this does and who it is for.
 
-## Development
+## Install
 
-The build, test and lint commands for each stack are listed in [CLAUDE.md](CLAUDE.md), which is also the
-context Claude Code loads in this repository.
+TODO: the commands to get it running.
+
+## Usage
+
+TODO: one short example.

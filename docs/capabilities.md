@@ -1,51 +1,34 @@
-# Claude Code capabilities: what helps and when
+# What is installed
 
-## Context and memory: the biggest token levers
-| Feature | What it is | Tip |
-|---|---|---|
-| `CLAUDE.md` | Instructions loaded into **every** turn: `~/.claude/CLAUDE.md` (all projects), `./CLAUDE.md` (project, shared), `CLAUDE.local.md` (project, personal), and `CLAUDE.md` in subfolders (loaded when Claude works there) | Keep it short: commands and conventions. `/memory` edits it; `/init` drafts one from an existing codebase |
-| `@file` mentions | Attach a file or folder directly to your prompt | Cheaper than letting Claude search for it |
-| `/clear` | Fresh conversation | Use it between unrelated tasks |
-| `/compact [focus]` | Summarizes the conversation so far | Use it before the context fills up; give a focus |
-| `/context` | Shows what is using the context window | Spot heavy MCP servers, big CLAUDE.md files, etc. |
-| `/cost`, `/usage` | Session cost and plan usage | |
-| Auto memory | Claude saves durable facts about you and your projects | Ask "remember that…" |
-| `--continue`, `/resume` | Pick up a previous session | Avoids re-explaining |
+## Global (`~/.claude`)
+| Item | What it does |
+|---|---|
+| `model: opusplan` | Opus in plan mode, Sonnet while editing |
+| `explorer` agent (Haiku) | broad codebase searches; returns `file:line` answers |
+| `test-runner` agent (Haiku) | runs /check; returns only the summary and the failures |
+| `test-writer` agent (Sonnet) | writes a few focused tests |
+| `reviewer` agent (Sonnet) | reviews your diff before you commit |
+| `/setup`, `/check`, `/add-workflow`, `/commit` | the project workflow |
+| permissions | read-only commands run freely; git writes, package installs and docker rm/prune/compose ask; secrets, `sudo` and `rm -rf /` or `~` are denied |
+| status line, notification | model · context % · cost · branch; a desktop notification when Claude waits |
+| `practices-check`, `practices-setup` | the same scripts, from any terminal (`~/.local/bin`) |
 
-## Modes and control
-- **Plan mode** (Shift+Tab cycles normal → auto-accept edits → plan): read-only research plus a plan you approve.
-- **Esc** stops Claude; **Esc Esc** / `/rewind` rolls the code and conversation back to a checkpoint.
-- **Permissions** (`/permissions`): allow, ask or deny rules for tools and commands. `/fewer-permission-prompts`
-  suggests an allowlist from your history.
-- **`!` prefix** runs a shell command yourself, with its output added to the context.
+## Stacks (`/setup <stack>...`)
+| Stack | Mandatory tests | Checks (`/check` = CI) | Edit hook |
+|---|---|---|---|
+| `python` | every module imports | uv sync, ruff lint/format, pytest | ruff format |
+| `js-ts` | every `src/` module loads | eslint (incl. naming), tsc, vitest, build | prettier |
+| `cpp` | a GoogleTest target in ctest | clang-format, cmake build, ctest, clang-tidy (incl. naming) | clang-format |
+| `ros` | per package: ament lint, unit tests if it has code, one launch test if it has nodes | colcon build/test, clang-format, clang-tidy, XML/YAML/URDF | clang-format, XML/YAML validation |
+| `docker` | builds, runs as non-root, smoke command | hadolint, container smoke test | hadolint |
 
-## Models
-See [model-guide.md](model-guide.md). The short version: `opusplan` plus Haiku and Sonnet subagents.
+Empty projects also get a small example (code plus 2–3 tests) per stack. In existing projects nothing is
+overwritten: the /setup report lists config to complete, missing mandatory tests and missing tools.
 
-## Extending Claude Code
-| Feature | Where | Use it for |
-|---|---|---|
-| **Subagents** | `~/.claude/agents/`, `.claude/agents/` (`/agents`) | Specialised helpers with their own model, tools and context. Keeps the main context clean |
-| **Skills / slash commands** | `~/.claude/skills/<name>/SKILL.md`, `.claude/skills/` | Reusable workflows (`/setup`, `/check`, `/commit`). Loaded only when used, so cheaper than putting them in CLAUDE.md |
-| **Hooks** | `settings.json` → `hooks` (`/hooks`) | Things that must happen every time: format on edit, block dangerous commands, notify. Enforced by the tool itself, not by Claude remembering |
-| **MCP servers** | `claude mcp add …` (`/mcp`) | Connect GitHub, GitLab, databases, browsers, Figma, Slack… Each adds tool definitions to the context, so add only what you use, preferably per project (`.mcp.json`) |
-| **Plugins** | `/plugin` | Install bundles of skills, agents, hooks and MCP servers from marketplaces, or share your own |
-| **Output styles** | `/output-style` | Change how Claude responds (e.g. explanatory or learning modes) |
-| **Status line** | `settings.json` → `statusLine` | Always-visible model, context and cost |
+## Naming convention
+`my_variable` · `myFunction` · `MyClass` · `UPPER_SNAKE`. eslint enforces it for JS/TS and clang-tidy for
+C++. In Python, Claude follows it by convention. ROS names (packages, nodes, topics, params, frames) are snake_case.
 
-## Built-in commands worth knowing
-`/init` · `/code-review` (finds bugs in your diff) · `/simplify` (cleanup) · `/security-review` ·
-`/loop` (repeat a prompt on an interval) · `/schedule` (cloud cron agents) · `/config` · `/doctor`
-(diagnose installation problems) · `/help`.
-
-## Running Claude outside the chat
-- **Headless**: `claude -p "prompt"` in scripts. Add `--output-format json` and `--model haiku` for cheap automation.
-- **Git worktrees**: `claude --worktree` runs parallel sessions on separate branches without them conflicting.
-- **CI**: Claude GitHub App / GitHub Actions (`/install-github-app`) for PR reviews and fixes from issue comments.
-- **IDE**: VS Code and JetBrains extensions show diffs and selections, and share diagnostics with Claude.
-- **Other surfaces**: desktop app, web (claude.ai/code), mobile; start remote sessions and pick them up locally.
-
-## Security defaults in this setup
-- `.env*`, keys, `~/.ssh` and credentials are denied for reading; `sudo` is denied.
-- Git commands that change state, `gh`/`glab`, pip/uv/pnpm/apt installs and `docker rm/rmi/prune/compose up/down` always ask. `rm`, `npm install` and `docker run` are left to auto mode's check (catastrophic `rm -rf` is denied).
-- Project-level `.claude/settings.local.json` and `CLAUDE.local.md` are gitignored, for personal overrides.
+## Layers
+`~/.claude/CLAUDE.md` (global rules) → `<project>/CLAUDE.md` (one section per stack) →
+`<project>/.claude/settings.json` (stack permissions and hooks) → `CLAUDE.local.md` (your notes, gitignored).

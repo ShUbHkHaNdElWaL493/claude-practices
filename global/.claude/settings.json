@@ -23,7 +23,9 @@
       "Bash(python3 --version)",
       "Bash(node --version)",
       "Bash(bash ~/.claude/practices/scripts/check.sh:*)",
-      "Bash(bash ~/.claude/practices/scripts/setup.sh --list)"
+      "Bash(bash ~/.claude/practices/scripts/setup.sh --list)",
+      "Bash(practices-check:*)",
+      "Bash(practices-setup --list)"
     ],
     "ask": [
       "Bash(git add:*)",

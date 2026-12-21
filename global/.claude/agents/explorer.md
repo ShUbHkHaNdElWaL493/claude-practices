@@ -1,6 +1,6 @@
 ---
 name: explorer
-description: Cheap, fast read-only codebase search. Use PROACTIVELY for "where is X", "how does Y work", "what calls Z" or any question that needs reading across many files. Returns conclusions with file:line references, never file dumps.
+description: Read-only codebase search on a cheap model. Use only for broad questions that need reading across many files ("how does Y work", "what calls Z"); for a known file or symbol, grep or read it directly. Returns conclusions with file:line references, never file dumps.
 tools: Read, Grep, Glob
 model: haiku
 ---

@@ -6,7 +6,9 @@
 # .claude/settings.json and .gitignore, and reports config gaps, mandatory tests and missing tools.
 # Never runs git and never installs tools.
 set -euo pipefail
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Resolve symlinks (e.g. ~/.local/bin/practices-check) so practices.py is found next to the real script.
+self_path="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+here="$(dirname "$self_path")"
 if [ "${1:-}" = "--list" ]; then exec python3 "$here/practices.py" list; fi
 if [ $# -lt 1 ]; then
   echo "usage: $(basename "$0") [--ros-distro <distro>] <stack> [stack...]   (run inside the project folder)" >&2
